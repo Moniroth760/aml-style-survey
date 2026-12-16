@@ -13,6 +13,7 @@ Google Sheets layout (tabs are created automatically, with a header row):
 """
 
 import csv
+import os
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -50,12 +51,29 @@ class StorageError(Exception):
 # Which storage are we using?
 # ---------------------------------------------------------------------------
 def _secrets():
-    """Reads .streamlit/secrets.toml (on your laptop) or the Secrets box (on Streamlit Cloud)."""
+    """Reads .streamlit/secrets.toml (on your laptop), the Secrets box (on Streamlit Cloud),
+    or the SECRETS_TOML variable (on Railway: paste the whole secrets.toml into it)."""
     try:
         import streamlit as st
-        return {key: st.secrets[key] for key in st.secrets}
+        found = {key: st.secrets[key] for key in st.secrets}
+        if found:
+            return found
     except Exception:
-        return {}
+        pass
+    text = os.environ.get("SECRETS_TOML", "").strip()
+    if text:
+        try:
+            import tomllib
+            return tomllib.loads(text)
+        except ModuleNotFoundError:   # Python older than 3.11
+            import toml
+            return toml.loads(text)
+    return {}
+
+
+def _on_server():
+    """True on Railway, where files are wiped on every redeploy, so CSV saving would lose answers."""
+    return bool(os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("RAILWAY_ENVIRONMENT_NAME"))
 
 
 def using_google_sheets():
@@ -114,6 +132,9 @@ def save_rows(table, rows):
         except Exception as e:
             raise StorageError(f"Couldn't save to Google Sheets: {e}") from e
         return
+
+    if _on_server():
+        raise StorageError("No Google key found on Railway. Add the SECRETS_TOML variable in Railway.")
 
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     is_new = not csv_path.exists()
