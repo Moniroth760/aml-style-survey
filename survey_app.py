@@ -1,3 +1,13 @@
+import os
+from pathlib import Path
+
+_secrets = os.environ.get("SECRETS_TOML")
+if _secrets:
+    _p = Path(".streamlit/secrets.toml")
+    _p.parent.mkdir(exist_ok=True)
+    if not _p.exists():
+        _p.write_text(_secrets)
+
 """
 survey_app.py - "Love It or Leave It", the AML Studio fashion preference survey.
 
