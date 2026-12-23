@@ -64,6 +64,11 @@ def _secrets():
     if text:
         try:
             import tomllib
+            import base64
+            try:
+                text = base64.b64decode(text, validate=True).decode("utf-8")
+            except Exception:
+                pass
             return tomllib.loads(text)
         except ModuleNotFoundError:   # Python older than 3.11
             import toml
