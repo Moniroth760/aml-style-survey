@@ -13,3 +13,5 @@ survey/style_reasons.csv
 # Passwords and keys - never upload
 .streamlit/secrets.toml
 *.json
+
+secrets.toml
