@@ -1,13 +1,3 @@
-import os
-from pathlib import Path
-
-_secrets = os.environ.get("SECRETS_TOML")
-if _secrets:
-    _p = Path(".streamlit/secrets.toml")
-    _p.parent.mkdir(exist_ok=True)
-    if not _p.exists():
-        _p.write_text(_secrets)
-
 """
 survey_app.py - "Love It or Leave It", the AML Studio fashion preference survey.
 
@@ -23,6 +13,16 @@ Where answers go (all in survey/):
   giveaway.csv      giveaway emails ONLY - no participant ID, so emails can never
                     be linked to anyone's answers or end up in training data
 """
+import os
+from pathlib import Path
+
+_secrets = os.environ.get("SECRETS_TOML")
+if _secrets:
+    _p = Path(".streamlit/secrets.toml")
+    _p.parent.mkdir(exist_ok=True)
+    if not _p.exists():
+        _p.write_text(_secrets)
+
 
 import csv
 import random
