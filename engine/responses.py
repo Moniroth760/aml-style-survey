@@ -66,7 +66,7 @@ def _secrets():
             import tomllib
             import base64
             try:
-                text = base64.b64decode(text, validate=True).decode("utf-8")
+                text = base64.b64decode("".join(text.split()), validate=True).decode("utf-8")
             except Exception:
                 pass
             return tomllib.loads(text)
