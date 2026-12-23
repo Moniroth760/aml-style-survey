@@ -52,7 +52,8 @@ class StorageError(Exception):
 # ---------------------------------------------------------------------------
 def _secrets():
     """Reads .streamlit/secrets.toml (on your laptop), the Secrets box (on Streamlit Cloud),
-    or the SECRETS_TOML variable (on Railway: paste the whole secrets.toml into it)."""
+    or the SECRETS_TOML variable (on Railway: paste the whole secrets.toml into it,
+    or a base64 version of it)."""
     try:
         import streamlit as st
         found = {key: st.secrets[key] for key in st.secrets}
@@ -62,18 +63,19 @@ def _secrets():
         pass
     text = os.environ.get("SECRETS_TOML", "").strip()
     if text:
+        import base64
+        try:
+            text = base64.b64decode("".join(text.split()), validate=True).decode("utf-8")
+        except Exception:
+            pass
         try:
             import tomllib
-            import base64
-            try:
-                text = base64.b64decode("".join(text.split()), validate=True).decode("utf-8")
-            except Exception:
-                pass
             return tomllib.loads(text)
         except ModuleNotFoundError:   # Python older than 3.11
             import toml
             return toml.loads(text)
     return {}
+
 
 
 def _on_server():
